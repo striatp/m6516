@@ -62,6 +62,11 @@ word_t mem_read_w(const memory_controller_t *memc, word_t addr)
 
 void mem_write_b(memory_controller_t *memc, word_t addr, byte_t data)
 {
+    if (addr >= MEM_ROM_B && addr <= MEM_ROM_E)
+    {
+        return;
+    }
+
     const mmio_region_t *region = mmio_find_region(memc, addr);
 
     if (region != NULL && region->write_b != NULL)
@@ -75,6 +80,11 @@ void mem_write_b(memory_controller_t *memc, word_t addr, byte_t data)
 
 void mem_write_w(memory_controller_t *memc, word_t addr, word_t data)
 {
+    if (addr >= MEM_ROM_B && addr <= MEM_ROM_E)
+    {
+        return;
+    }
+
     const mmio_region_t *region = mmio_find_region(memc, addr);
 
     if (region != NULL && region->write_w != NULL)
