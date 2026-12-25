@@ -1,0 +1,11 @@
+CompileFlags:
+    Add:
+        - "-I."
+        - "-std=c11"
+        - "-Wall"
+        - "-Wextra"
+        - "-Wpedantic"
+
+Diagnostics:
+    UnusedIncludes: Strict
+    MissingIncludes: Strict
