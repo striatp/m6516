@@ -3,27 +3,17 @@
 
 #include "common/types.h"
 
-typedef byte_t (*mmio_read_b_fn) (
-    const void *device,
-    word_t addr
-);
+typedef byte_t (*mmio_read_b_fn)(const void *device, word_t base_addr,
+                                 word_t addr);
 
-typedef void (*mmio_write_b_fn) (
-    void *device,
-    word_t addr,
-    byte_t data
-);
+typedef void (*mmio_write_b_fn)(void *device, word_t base_addr, word_t addr,
+                                byte_t data);
 
-typedef word_t (*mmio_read_w_fn) (
-    const void *device,
-    word_t addr
-);
+typedef word_t (*mmio_read_w_fn)(const void *device, word_t base_addr,
+                                 word_t addr);
 
-typedef void (*mmio_write_w_fn) (
-    void *device,
-    word_t addr,
-    word_t data
-);
+typedef void (*mmio_write_w_fn)(void *device, word_t base_addr, word_t addr,
+                                word_t data);
 
 typedef struct MMIORegion
 {
