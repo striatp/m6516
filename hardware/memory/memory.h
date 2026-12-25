@@ -32,8 +32,8 @@ typedef struct MemoryController
     eeprom_t *eeprom;
 } memory_controller_t;
 
-byte_t mem_read_br(const memory_controller_t *memc, word_t addr);
-word_t mem_read_wr(const memory_controller_t *memc, word_t addr);
+void mem_write_br(memory_controller_t *memc, word_t addr, byte_t data);
+void mem_write_wr(memory_controller_t *memc, word_t addr, word_t data);
 
 byte_t mem_read_b(const memory_controller_t *memc, word_t addr);
 word_t mem_read_w(const memory_controller_t *memc, word_t addr);
