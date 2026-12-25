@@ -1,5 +1,5 @@
 -I.
--std=c17
+-std=c11
 -Wall
 -Wextra
 -Wpedantic
