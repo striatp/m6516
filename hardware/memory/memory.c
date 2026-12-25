@@ -4,17 +4,19 @@
 #include "hardware/memory/memory.h"
 #include "hardware/memory/mmio.h"
 
-byte_t mem_read_br(const memory_controller_t *memc, word_t addr)
+void mem_write_br(memory_controller_t *memc, word_t addr, byte_t data)
 {
-    return memc->mem_array->bytes[addr];
+    memc->mem_array->bytes[addr] = data;
 }
 
-word_t mem_read_wr(const memory_controller_t *memc, word_t addr)
+void mem_write_wr(memory_controller_t *memc, word_t addr, word_t data)
 {
-    byte_t upper_b = mem_read_br(memc, addr);
-    byte_t lower_b = (addr == MEM_E) ? 0 : mem_read_br(memc, addr + 1);
+    byte_t upper_b = (byte_t)(data >> 8);
+    byte_t lower_b = (byte_t)(data & 0xFF);
 
-    return (word_t)((upper_b << 8) | lower_b);
+    memc->mem_array->bytes[addr] = upper_b;
+    if (addr < MEM_E)
+        memc->mem_array->bytes[addr + 1] = lower_b;
 }
 
 static const mmio_region_t *mmio_find_region(const memory_controller_t *memc,
@@ -90,6 +92,8 @@ void mem_write_b(memory_controller_t *memc, word_t addr, byte_t data)
     if (region != _NULL && region->write_b != _NULL)
     {
         region->write_b(region->device, region->base_addr, addr, data);
+        // no 'mem_write_b()' here, it should be handled in 'region->write_b'
+        // otherwise the data will be overwritten by 'mem_write_b()'
         return;
     }
 
