@@ -1,6 +1,8 @@
+#include <stdio.h>
+
 #include "common/types.h"
-#include "hardware/memory/mmio.h"
 #include "hardware/memory/memory.h"
+#include "hardware/memory/mmio.h"
 
 byte_t mem_read_br(const memory_controller_t *memc, word_t addr)
 {
@@ -15,18 +17,20 @@ word_t mem_read_wr(const memory_controller_t *memc, word_t addr)
     return (word_t)((upper_b << 8) | lower_b);
 }
 
-static const mmio_region_t *mmio_find_region(const memory_controller_t *memc, word_t addr)
+static const mmio_region_t *mmio_find_region(const memory_controller_t *memc,
+                                             word_t addr)
 {
-    if (addr >= MEM_MMIO_B)
-    {
-        for (word_t i = 0; i < memc->regions_count; i++)
-        {
-            const mmio_region_t *region = &memc->regions[i];
+    if (addr < MEM_MMIO_B)
+        return _NULL;
 
-            if (addr >= region->base_addr && addr < (region->base_addr + region->size))
-            {
-                return region;
-            }
+    for (word_t i = 0; i < memc->regions_count; i++)
+    {
+        const mmio_region_t *region = &memc->regions[i];
+
+        if (addr >= region->base_addr &&
+            (addr - region->base_addr) < region->size)
+        {
+            return region;
         }
     }
 
@@ -35,11 +39,16 @@ static const mmio_region_t *mmio_find_region(const memory_controller_t *memc, wo
 
 byte_t mem_read_b(const memory_controller_t *memc, word_t addr)
 {
+    if (addr >= MEM_ROM_B && addr <= MEM_ROM_E)
+    {
+        return memc->eeprom->bytes[addr - MEM_ROM_B];
+    }
+
     const mmio_region_t *region = mmio_find_region(memc, addr);
 
-    if (region != NULL && region->read_b != NULL)
+    if (region != _NULL && region->read_b != _NULL)
     {
-        return region->read_b(region->device, addr);
+        return region->read_b(region->device, region->base_addr, addr);
     }
 
     return memc->mem_array->bytes[addr];
@@ -47,11 +56,20 @@ byte_t mem_read_b(const memory_controller_t *memc, word_t addr)
 
 word_t mem_read_w(const memory_controller_t *memc, word_t addr)
 {
+    if (addr >= MEM_ROM_B && addr <= MEM_ROM_E)
+    {
+        byte_t upper_b = memc->eeprom->bytes[addr - MEM_ROM_B];
+        byte_t lower_b =
+            (addr == MEM_ROM_E) ? 0 : memc->eeprom->bytes[addr - MEM_ROM_B + 1];
+
+        return (word_t)((upper_b << 8) | lower_b);
+    }
+
     const mmio_region_t *region = mmio_find_region(memc, addr);
 
-    if (region != NULL && region->read_w != NULL)
+    if (region != _NULL && region->read_w != _NULL)
     {
-        return region->read_w(region->device, addr);
+        return region->read_w(region->device, region->base_addr, addr);
     }
 
     byte_t upper_b = memc->mem_array->bytes[addr];
@@ -69,9 +87,9 @@ void mem_write_b(memory_controller_t *memc, word_t addr, byte_t data)
 
     const mmio_region_t *region = mmio_find_region(memc, addr);
 
-    if (region != NULL && region->write_b != NULL)
+    if (region != _NULL && region->write_b != _NULL)
     {
-        region->write_b(region->device, addr, data);
+        region->write_b(region->device, region->base_addr, addr, data);
         return;
     }
 
@@ -87,9 +105,9 @@ void mem_write_w(memory_controller_t *memc, word_t addr, word_t data)
 
     const mmio_region_t *region = mmio_find_region(memc, addr);
 
-    if (region != NULL && region->write_w != NULL)
+    if (region != _NULL && region->write_w != _NULL)
     {
-        region->write_w(region->device, addr, data);
+        region->write_w(region->device, region->base_addr, addr, data);
         return;
     }
 
@@ -103,7 +121,7 @@ void mem_write_w(memory_controller_t *memc, word_t addr, word_t data)
 
 void mem_reset(memory_controller_t *memc)
 {
-    for (word_t i = 0; i < (MEMORY_SIZE - 1); i ++)
+    for (word_t i = 0; i < (MEMORY_SIZE - 1); i++)
     {
         memc->mem_array->bytes[i] = 0x00;
     }
