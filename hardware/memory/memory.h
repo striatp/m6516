@@ -2,8 +2,9 @@
 #define HARDWARE_MEMORY_MEMORY_H
 
 #include "common/types.h"
-#include "hardware/memory/eeprom.h"
-#include "hardware/memory/mmio.h"
+#include "hardware/processor/cpu.h"
+
+typedef struct CPU cpu_t;
 
 #define MEMORY_SIZE (1u << 16)
 
@@ -24,24 +25,15 @@ typedef struct Memory
     byte_t bytes[MEMORY_SIZE];
 } memory_t;
 
-typedef struct MemoryController
-{
-    memory_t *mem_array;
-    mmio_region_t *regions;
-    word_t regions_count;
-    eeprom_t *eeprom;
-} memory_controller_t;
+void mem_write_br(cpu_t *cpu, word_t addr, byte_t data);
+void mem_write_wr(cpu_t *cpu, word_t addr, word_t data);
 
-void mem_write_br(memory_controller_t *memc, word_t addr, byte_t data);
-void mem_write_wr(memory_controller_t *memc, word_t addr, word_t data);
+byte_t mem_read_b(const cpu_t *cpu, word_t addr);
+word_t mem_read_w(const cpu_t *cpu, word_t addr);
 
-byte_t mem_read_b(const memory_controller_t *memc, word_t addr);
-word_t mem_read_w(const memory_controller_t *memc, word_t addr);
+void mem_write_b(cpu_t *cpu, word_t addr, byte_t data);
+void mem_write_w(cpu_t *cpu, word_t addr, word_t data);
 
-void mem_write_b(memory_controller_t *memc, word_t addr, byte_t data);
-void mem_write_w(memory_controller_t *memc, word_t addr, word_t data);
-
-uint8_t load_rom(const memory_controller_t *memc, const char *path);
-void mem_reset(memory_controller_t *memc);
+void mem_reset(cpu_t *cpu);
 
 #endif // HARDWARE_MEMORY_MEMORY_H
