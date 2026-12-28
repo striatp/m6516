@@ -7,7 +7,7 @@ void stack_push_b(cpu_t *cpu, byte_t data)
 {
     if (cpu->SP == MEM_STACK_B)
     {
-        cpu->exec_error = STACK_OVERFLOW_NEGATIVE;
+        cpu->error = STACK_OVERFLOW_NEGATIVE;
         return;
     }
 
@@ -18,7 +18,7 @@ void stack_push_w(cpu_t *cpu, word_t data)
 {
     if (cpu->SP == MEM_STACK_B)
     {
-        cpu->exec_error = STACK_OVERFLOW_NEGATIVE;
+        cpu->error = STACK_OVERFLOW_NEGATIVE;
         return;
     }
 
