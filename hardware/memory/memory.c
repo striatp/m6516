@@ -87,6 +87,7 @@ void mem_write_b(cpu_t *cpu, word_t addr, byte_t data)
 {
     if (addr >= MEM_ROM_B && addr <= MEM_ROM_E)
     {
+        cpu->exec_error = FORBIDDEN_MEMORY_WRITE;
         return;
     }
 
@@ -107,6 +108,7 @@ void mem_write_w(cpu_t *cpu, word_t addr, word_t data)
 {
     if (addr >= MEM_ROM_B && addr <= MEM_ROM_E)
     {
+        cpu->exec_error = FORBIDDEN_MEMORY_WRITE;
         return;
     }
 
