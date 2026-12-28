@@ -33,7 +33,7 @@ byte_t stack_pop_b(cpu_t *cpu)
 {
     if (cpu->SP == MEM_STACK_E + 1)
     {
-        cpu->exec_error = STACK_OVERFLOW_POSITIVE;
+        cpu->error = STACK_OVERFLOW_POSITIVE;
         return 0x00;
     }
 
@@ -44,7 +44,7 @@ word_t stack_pop_w(cpu_t *cpu)
 {
     if (cpu->SP == MEM_STACK_E + 1)
     {
-        cpu->exec_error = STACK_OVERFLOW_POSITIVE;
+        cpu->error = STACK_OVERFLOW_POSITIVE;
         return 0x00;
     }
 
