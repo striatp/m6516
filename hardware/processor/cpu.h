@@ -34,4 +34,22 @@ typedef struct CPU
     memory_controller_t *memc;
 } cpu_t;
 
+typedef struct InstructionData {
+    byte_t prefix;
+    byte_t flags;
+
+    byte_t opcode;
+    word_t next_word1;
+    word_t next_word2;
+    word_t next_word3;
+
+    uint8_t op1_imm;
+    uint8_t op2_imm;
+    uint8_t op3_imm;
+} instruction_data_t;
+
+instruction_data_t *get_instruction_data(cpu_t *cpu);
+
+void execute(cpu_t *cpu);
+
 #endif // HARDWARE_PROCESSOR_CPU_H
