@@ -39,6 +39,11 @@ typedef struct InstructionData {
     byte_t flags;
 
     byte_t opcode;
+
+    byte_t next_byte1;
+    byte_t next_byte2;
+    byte_t next_byte3;
+
     word_t next_word1;
     word_t next_word2;
     word_t next_word3;
@@ -47,8 +52,6 @@ typedef struct InstructionData {
     uint8_t op2_imm;
     uint8_t op3_imm;
 } instruction_data_t;
-
-instruction_data_t *get_instruction_data(cpu_t *cpu);
 
 void execute(cpu_t *cpu);
 
