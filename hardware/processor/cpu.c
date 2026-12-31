@@ -1,0 +1,95 @@
+#include "hardware/processor/cpu.h"
+#include "common/types.h"
+#include "hardware/memory/memory.h"
+#include "hardware/processor/isa.h"
+#include <stdlib.h>
+
+static instruction_data_t *get_instruction_data(cpu_t *cpu)
+{
+    instruction_data_t *data =
+        (instruction_data_t *)malloc(sizeof(instruction_data_t));
+
+    data->prefix = mem_read_b(cpu, cpu->PC) >> 4;
+    data->flags = mem_read_b(cpu, cpu->PC) & 0x0F;
+
+    data->opcode = mem_read_b(cpu, cpu->PC + 1);
+
+    data->next_byte1 = (cpu->PC + 2 > MEM_E) ? 0 : mem_read_b(cpu, cpu->PC + 2);
+    data->next_byte2 = (cpu->PC + 3 > MEM_E) ? 0 : mem_read_b(cpu, cpu->PC + 3);
+    data->next_byte3 = (cpu->PC + 4 > MEM_E) ? 0 : mem_read_b(cpu, cpu->PC + 4);
+
+    data->next_word1 = (cpu->PC + 3 > MEM_E) ? 0 : mem_read_w(cpu, cpu->PC + 2);
+    data->next_word2 = (cpu->PC + 5 > MEM_E) ? 0 : mem_read_w(cpu, cpu->PC + 4);
+    data->next_word3 = (cpu->PC + 7 > MEM_E) ? 0 : mem_read_w(cpu, cpu->PC + 6);
+
+    data->op1_reg = (data->flags) & 1;
+    data->op2_reg = (data->flags >> 1) & 1;
+    data->op3_reg = (data->flags >> 2) & 1;
+
+    return data;
+}
+
+static byte_t reg_or_imm(cpu_t *cpu, byte_t value, uint8_t is_reg)
+{
+    if (is_reg)
+    {
+        if (value <= 16)
+        {
+            return (byte_t)(cpu->V[value]);
+        }
+        else
+        {
+            cpu->error = REGISTER_OVERFLOW;
+            return 0x00;
+        }
+    }
+    return value;
+}
+
+void execute(cpu_t *cpu)
+{
+    while (1)
+    {
+        instruction_data_t *data = get_instruction_data(cpu);
+
+        if (cpu->error != 0)
+        {
+            free(data);
+            return;
+        }
+
+        switch (data->prefix)
+        {
+        case PREF_DATA:
+        {
+            break;
+        }
+
+        case PREF_ARTM:
+        {
+            break;
+        }
+
+        case PREF_CTRL:
+        {
+            break;
+        }
+
+        case PREF_LGIC:
+        {
+            break;
+        }
+
+        case PREF_STCK:
+        {
+            break;
+        }
+
+        default:
+            cpu->error = UNKNOWN_INSTRUCTION;
+            return;
+        }
+
+        free(data);
+    }
+}
