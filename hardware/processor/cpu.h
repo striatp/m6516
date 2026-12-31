@@ -12,7 +12,9 @@ typedef enum ErrorCode
     OK,
     STACK_OVERFLOW_NEGATIVE,
     STACK_OVERFLOW_POSITIVE,
-    FORBIDDEN_MEMORY_WRITE
+    FORBIDDEN_MEMORY_WRITE,
+    UNKNOWN_INSTRUCTION,
+    REGISTER_OVERFLOW
 } error_code_t;
 
 typedef struct MemoryController
@@ -34,7 +36,8 @@ typedef struct CPU
     memory_controller_t *memc;
 } cpu_t;
 
-typedef struct InstructionData {
+typedef struct InstructionData
+{
     byte_t prefix;
     byte_t flags;
 
@@ -48,9 +51,9 @@ typedef struct InstructionData {
     word_t next_word2;
     word_t next_word3;
 
-    uint8_t op1_imm;
-    uint8_t op2_imm;
-    uint8_t op3_imm;
+    uint8_t op1_reg;
+    uint8_t op2_reg;
+    uint8_t op3_reg;
 } instruction_data_t;
 
 void execute(cpu_t *cpu);
