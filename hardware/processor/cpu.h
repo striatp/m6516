@@ -25,9 +25,17 @@ typedef struct MemoryController
     eeprom_t *eeprom;
 } memory_controller_t;
 
+#define FLAG_CF_MASK (1u << 0)
+#define FLAG_PF_MASK (1u << 1)
+#define FLAG_OF_MASK (1u << 2)
+#define FLAG_AF_MASK (1u << 3)
+#define FLAG_ZF_MASK (1u << 4)
+#define FLAG_SF_MASK (1u << 5)
+
 typedef struct CPU
 {
     word_t V[16];
+    byte_t flags;
 
     word_t PC; // must point to booting address in ROM at init time
     word_t SP;
