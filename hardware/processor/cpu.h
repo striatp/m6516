@@ -56,6 +56,8 @@ typedef struct InstructionData
     uint8_t op3_reg;
 } instruction_data_t;
 
+instruction_data_t *get_instruction_data(cpu_t *cpu);
+
 void execute(cpu_t *cpu);
 
 #endif // HARDWARE_PROCESSOR_CPU_H
