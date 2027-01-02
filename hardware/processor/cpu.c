@@ -2,7 +2,6 @@
 #include "common/types.h"
 #include "hardware/memory/memory.h"
 #include "hardware/processor/isa.h"
-#include <stdio.h>
 #include <stdlib.h>
 
 instruction_data_t *get_instruction_data(cpu_t *cpu)
